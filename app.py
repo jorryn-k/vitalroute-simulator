@@ -1,5 +1,10 @@
 import streamlit as st
-from database.db import get_connection
+import pandas as pd
+
+from database.db import init_db
+from services.ambulance import get_ambulances
+from services.requests import get_requests
+from services.dispatch import get_dispatch_records
 
 st.set_page_config(
     page_title="VitalRoute",
@@ -7,38 +12,59 @@ st.set_page_config(
     layout="wide"
 )
 
+init_db()
+
 st.title("VitalRoute")
 st.subheader("Connecting Critical Resources")
 
-st.markdown("### Emergency Ambulance Dispatch Simulation System")
+st.info("Academic simulation using fictional data.")
 
-st.info(
-    "Academic simulation using fictional data. "
-    "Not intended for real emergency dispatch."
+ambulances = get_ambulances()
+requests = get_requests()
+dispatches = get_dispatch_records()
+
+available = sum(
+    a["status"] == "Available" for a in ambulances
 )
 
-try:
-    conn = get_connection()
-    conn.execute("SELECT 1")
-    conn.close()
-
-    st.success("Database connection successful.")
-
-except Exception as e:
-    st.error(f"Database connection failed: {e}")
-
-st.markdown("### System Modules")
+pending = sum(
+    r["status"] == "Pending" for r in requests
+)
 
 col1, col2, col3 = st.columns(3)
 
-with col1:
-    st.markdown("#### Emergency Requests")
-    st.write("Register and manage simulated emergencies.")
+col1.metric("Available Ambulances", available)
+col2.metric("Pending Requests", pending)
+col3.metric("Dispatch Records", len(dispatches))
 
-with col2:
-    st.markdown("#### Ambulance Management")
-    st.write("Monitor ambulance availability and status.")
+st.divider()
 
-with col3:
-    st.markdown("#### Dispatch Monitoring")
-    st.write("Monitor ambulance assignments and responses.")
+st.subheader("Ambulance Records")
+
+if ambulances:
+    st.dataframe(
+        pd.DataFrame(ambulances),
+        hide_index=True
+    )
+else:
+    st.info("No ambulances registered.")
+
+st.subheader("Emergency Requests")
+
+if requests:
+    st.dataframe(
+        pd.DataFrame(requests),
+        hide_index=True
+    )
+else:
+    st.info("No emergency requests.")
+
+st.subheader("Dispatch Records")
+
+if dispatches:
+    st.dataframe(
+        pd.DataFrame(dispatches),
+        hide_index=True
+    )
+else:
+    st.info("No ambulances dispatched yet.")
