@@ -74,3 +74,50 @@ def init_db():
 
     conn.commit()
     conn.close()
+
+
+def init_blood_db():
+    conn = get_connection()
+
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS blood_inventory (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            blood_bank TEXT NOT NULL,
+            blood_group TEXT NOT NULL,
+            units INTEGER NOT NULL CHECK(units >= 0),
+            UNIQUE(blood_bank, blood_group)
+        );
+
+        CREATE TABLE IF NOT EXISTS blood_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            hospital TEXT NOT NULL,
+            blood_group TEXT NOT NULL,
+            units_required INTEGER NOT NULL
+                CHECK(units_required > 0),
+            priority TEXT NOT NULL
+                CHECK(priority IN (
+                    'Critical', 'High', 'Medium', 'Low'
+                )),
+            status TEXT DEFAULT 'Pending'
+                CHECK(status IN (
+                    'Pending', 'Allocated', 'Completed'
+                )),
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS blood_allocations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            request_id INTEGER UNIQUE NOT NULL,
+            inventory_id INTEGER NOT NULL,
+            units_allocated INTEGER NOT NULL
+                CHECK(units_allocated > 0),
+            allocated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (request_id)
+                REFERENCES blood_requests(id),
+            FOREIGN KEY (inventory_id)
+                REFERENCES blood_inventory(id)
+        );
+    """)
+
+    conn.commit()
+    conn.close()
