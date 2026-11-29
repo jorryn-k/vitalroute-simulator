@@ -4,6 +4,7 @@ from ui import LOGO, WEBSITE_URL
 from auth import is_admin, logout
 from database.db import init_db, init_blood_db
 from services.tracking import init_tracking_db
+from services.demo_data import initialise_demo_data
 
 
 st.set_page_config(
@@ -15,6 +16,8 @@ st.set_page_config(
 init_db()
 init_blood_db()
 init_tracking_db()
+
+initialise_demo_data()
 
 
 with st.sidebar:

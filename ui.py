@@ -11,7 +11,7 @@ LOGO = Path(__file__).resolve().parent / "assets" / "logo.png"
 
 WEBSITE_URL = os.getenv(
     "VITALROUTE_WEBSITE_URL",
-    "http://127.0.0.1:5500/index.html"
+    "https://jorryn-k.github.io/vitalroute_website/"
 )
 
 LOCATIONS = {
