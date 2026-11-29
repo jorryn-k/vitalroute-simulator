@@ -1,9 +1,18 @@
 import streamlit as st
 import pandas as pd
+import os
 
 from pathlib import Path
 from database.db import init_db, init_blood_db
+from auth import require_admin
 
+
+LOGO = Path(__file__).resolve().parent / "assets" / "logo.png"
+
+WEBSITE_URL = os.getenv(
+    "VITALROUTE_WEBSITE_URL",
+    "http://127.0.0.1:5500/index.html"
+)
 
 LOCATIONS = {
     "Mulago": (0.3382, 32.5764),
@@ -24,30 +33,10 @@ PRIORITIES = [
 
 def setup_page(title):
 
-    st.set_page_config(
-        page_title=f"{title} | VitalRoute",
-        page_icon="🚑",
-        layout="wide"
-    )
+    require_admin()
 
     init_db()
     init_blood_db()
-
-    logo = Path(__file__).parent / "assets" / "logo.png"
-
-    with st.sidebar:
-
-        if logo.exists():
-            st.image(str(logo), width=180)
-        else:
-            st.header("VitalRoute")
-
-        st.caption("Emergency Operations Simulator")
-        st.divider()
-
-        st.caption(
-            "Academic simulation. Fictional data only."
-        )
 
     st.title(title)
 
@@ -55,19 +44,23 @@ def setup_page(title):
 def show_table(records):
 
     if records:
+
         st.dataframe(
             pd.DataFrame(records),
             hide_index=True,
             use_container_width=True
         )
+
     else:
         st.info("No records available.")
 
 
 def notify(message, success=True):
+
     st.session_state["notification"] = (
         message, success
     )
+
     st.rerun()
 
 

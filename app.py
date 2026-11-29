@@ -1,106 +1,145 @@
 import streamlit as st
-import pandas as pd
 
-from ui import setup_page, show_table
+from ui import LOGO, WEBSITE_URL
+from auth import is_admin, logout
+from database.db import init_db, init_blood_db
+from services.tracking import init_tracking_db
 
-from services.ambulance import get_ambulances
-from services.requests import get_requests
-from services.dispatch import get_dispatch_records
 
-from services.blood import (
-    get_blood_inventory,
-    get_blood_requests,
-    get_blood_allocations
+st.set_page_config(
+    page_title="VitalRoute",
+    page_icon=str(LOGO) if LOGO.exists() else "VR",
+    layout="wide"
 )
 
-setup_page("Operations Overview")
+init_db()
+init_blood_db()
+init_tracking_db()
 
-st.caption("Connecting Critical Resources")
 
-st.info(
-    "VitalRoute is an academic emergency resource "
-    "management simulation, not a real emergency service."
-)
+with st.sidebar:
 
-ambulances = get_ambulances()
-requests = get_requests()
-dispatches = get_dispatch_records()
+    if LOGO.exists():
+        st.image(str(LOGO), width=180)
+    else:
+        st.header("VitalRoute")
 
-inventory = get_blood_inventory()
-blood_requests = get_blood_requests()
-allocations = get_blood_allocations()
+    if is_admin():
+        st.caption("Administrator Portal")
+    else:
+        st.caption("User Portal")
 
-available = sum(
-    a["status"] == "Available" for a in ambulances
-)
 
-pending = sum(
-    r["status"] == "Pending" for r in requests
-)
+if is_admin():
 
-active = sum(
-    d["status"] != "Completed" for d in dispatches
-)
+    pages = {
+        "Administration": [
 
-total_blood = sum(
-    b["units"] for b in inventory
-)
+            st.Page(
+                "admin/overview.py",
+                title="Overview",
+                icon=":material/dashboard:",
+                default=True
+            ),
 
-pending_blood = sum(
-    r["status"] == "Pending" for r in blood_requests
-)
+            st.Page(
+                "admin/1_Emergency_Requests.py",
+                title="Emergency Requests",
+                icon=":material/assignment:"
+            ),
 
-st.subheader("Ambulance Operations")
+            st.Page(
+                "admin/2_Ambulance_Fleet.py",
+                title="Ambulance Fleet",
+                icon=":material/local_shipping:"
+            ),
 
-a, b, c, d = st.columns(4)
+            st.Page(
+                "admin/3_Dispatch_Centre.py",
+                title="Dispatch Centre",
+                icon=":material/route:"
+            ),
 
-a.metric("Total Fleet", len(ambulances))
-b.metric("Available", available)
-c.metric("Pending Requests", pending)
-d.metric("Active Dispatches", active)
+            st.Page(
+                "admin/4_Blood_Inventory.py",
+                title="Blood Inventory",
+                icon=":material/bloodtype:"
+            ),
 
-st.divider()
+            st.Page(
+                "admin/5_Blood_Requests.py",
+                title="Blood Requests",
+                icon=":material/medical_services:"
+            )
+        ]
+    }
 
-st.subheader("Blood Operations")
+else:
 
-a, b, c, d = st.columns(4)
+    pages = {
+        "Public Services": [
 
-a.metric("Blood Units", total_blood)
-b.metric("Blood Banks", len({
-    b["blood_bank"] for b in inventory
-}))
-c.metric("Pending Requests", pending_blood)
-d.metric("Allocations", len(allocations))
+            st.Page(
+                "public/home.py",
+                title="Home",
+                icon=":material/home:",
+                default=True
+            ),
 
-st.divider()
+            st.Page(
+                "public/request_ambulance.py",
+                title="Request Ambulance",
+                icon=":material/emergency:"
+            ),
 
-left, right = st.columns(2)
+            st.Page(
+                "public/request_blood.py",
+                title="Request Blood",
+                icon=":material/bloodtype:"
+            ),
 
-with left:
+            st.Page(
+                "public/track_request.py",
+                title="Track Request",
+                icon=":material/search:"
+            )
+        ],
 
-    st.subheader("Fleet Availability")
+        "Administration": [
 
-    if ambulances:
-        fleet = pd.DataFrame(ambulances)
-        st.bar_chart(
-            fleet["status"].value_counts()
-        )
+            st.Page(
+                "public/login.py",
+                title="Admin Login",
+                icon=":material/lock:"
+            )
+        ]
+    }
 
-with right:
 
-    st.subheader("Blood Stock by Group")
+navigation = st.navigation(pages)
 
-    if inventory:
-        stock = pd.DataFrame(inventory)
 
-        st.bar_chart(
-            stock.groupby("blood_group")["units"].sum()
-        )
+with st.sidebar:
 
-st.divider()
+    st.divider()
 
-st.subheader("Recent Ambulance Dispatches")
-show_table(dispatches[:5])
+    if is_admin():
 
-st.subheader("Recent Blood Allocations")
-show_table(allocations[:5])
+        if st.button(
+            "Log Out",
+            use_container_width=True
+        ):
+            logout()
+
+    st.link_button(
+        "Return to Website",
+        WEBSITE_URL,
+        use_container_width=True
+    )
+
+    st.caption(
+        "Academic simulation. Fictional data only."
+    )
+
+
+navigation.run()
