@@ -1,26 +1,53 @@
 # VitalRoute
 
-## Emergency Ambulance Dispatch Simulation System
+## Emergency Ambulance and Blood Resource
+## Management Simulation System
 
-An academic software prototype for emergency request
-management, rule-based ambulance allocation and
-dispatch monitoring using fictional data.
+VitalRoute is an academic web-based simulation
+for managing emergency ambulance dispatch and
+blood resource allocation.
+
+## Features
+
+- Emergency request registration
+- Priority-based ambulance dispatch
+- Geographical distance calculation
+- Ambulance fleet management
+- Dispatch status monitoring
+- Blood inventory management
+- Blood request allocation
+- Blood shortage detection
+- Inventory replenishment
+- Operations dashboard
 
 ## Technology Stack
 
+- HTML, CSS and JavaScript
 - Python
 - Streamlit
 - SQLite
 - Pandas
 - Pytest
 
-## Run the Application
+## Installation
 
 pip install -r requirements.txt
+
+## Initialise Sample Data
+
+python seed.py
+python seed_blood.py
+
+Run seed_blood.py only once on a fresh database.
+
+## Run the Simulator
 
 python -m streamlit run app.py
 
 ## Disclaimer
 
-This system is intended for academic simulation only.
-It is not a real emergency dispatch service.
+VitalRoute uses fictional data and simplified
+allocation algorithms for academic demonstration.
+
+It is not intended for real emergency dispatch,
+medical triage or clinical blood transfusion decisions.
