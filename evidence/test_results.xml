@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.378" timestamp="2026-11-29T03:24:30.939768+03:00" hostname="DESKTOP-3C7KL7V"><testcase classname="" name="evidence.test_results.txt" time="0.000"><error message="collection failure">..\AppData\Local\Python\pythoncore-3.15-64\Lib\pathlib\__init__.py:987: in read_text
+    return f.read()
+           ^^^^^^^^
+&lt;frozen codecs&gt;:325: in decode
+    ???
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte</error></testcase></testsuite></testsuites>
